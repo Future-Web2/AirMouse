@@ -1,0 +1,46 @@
+name: Сборка Nuitka
+
+# Compiled (closed-source) build. Runs on demand and on version tags, not on every
+# push, because compiling MediaPipe/OpenCV is slow. The portable PyInstaller build and
+# the tests keep running on every push in their own workflows.
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  nuitka:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            script: build_nuitka.bat
+          - os: ubuntu-22.04
+            script: ./build_nuitka.sh
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Библиотеки Linux для MediaPipe и Tk
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libegl1 libgles2 python3-tk patchelf
+      - name: Проверка сторонних лицензий
+        run: |
+          python -m pip install --no-deps -r requirements.txt
+          python -I tools/check_licenses.py
+      - name: Сборка
+        run: ${{ matrix.script }}
+      - name: Приложение запускается (--selftest)
+        run: ${{ runner.os == 'Windows' && 'dist\AirMouse.dist\AirMouse.exe --selftest' || 'dist/AirMouse/AirMouse --selftest' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AirMouse-${{ runner.os }}-nuitka
+          path: |
+            dist/AirMouse-linux-x64.tar.gz
+            dist/AirMouse.dist/
+          if-no-files-found: ignore
