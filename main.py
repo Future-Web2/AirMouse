@@ -39,6 +39,11 @@ def main():
         return 0
 
     from airmouse.settings import Settings
+    from airmouse import telemetry
+    telemetry.configure(Settings.load().telemetry)   # off unless the user has opted in
+    if telemetry.is_enabled():                       # nothing changes when telemetry is off
+        telemetry.install_excepthooks()
+        telemetry.event("app_started")
     system.enable_dpi_awareness()  # before any window exists
     autostart = False
     while True:
@@ -51,6 +56,8 @@ def main():
         app = App(autostart=autostart)
         app.run()
         if app.next_design is None:
+            telemetry.event("app_stopped")
+            telemetry.flush()
             return 0
         autostart = app.was_running
 

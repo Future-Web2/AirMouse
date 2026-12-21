@@ -13,7 +13,7 @@ from tkinter import messagebox
 
 import cv2
 
-from . import i18n, resource_path, system, tuning
+from . import i18n, resource_path, system, telemetry, tuning
 from .calibration import GazeCalibration
 from .face import EYES_CLOSED, NO_FACE
 from .gestures import DRAG, MOVE, NO_HAND, PENDING, PRESSED, RIGHT, SCROLL
@@ -168,6 +168,7 @@ class BaseApp:
         i18n.set_language(self.settings.language)
         self.tracker = None
         self.control = True
+        self._session_started = None    # time.monotonic() while tracking, for the session length report
         # Set when the user switches design or language; main() then opens the window again, in that design.
         self.next_design = None
         self.was_running = False
@@ -264,6 +265,8 @@ class BaseApp:
         self.tracker.control_enabled = self.control
         self.tracker.start()
         self._needs_calibration = self.settings.mode == "gaze" and not self.settings.gaze_model
+        self._session_started = time.monotonic()
+        telemetry.event("tracking_started", mode=self.settings.mode, design=self.settings.design)
         self._show_running(True)
 
     def _stop(self):
@@ -272,6 +275,10 @@ class BaseApp:
         if self.tracker is not None:
             self.tracker.stop()
             self.tracker = None
+        if getattr(self, "_session_started", None) is not None:
+            telemetry.event("tracking_stopped", mode=self.settings.mode,
+                            seconds=round(time.monotonic() - self._session_started))
+            self._session_started = None
         self._has_frame = False
         self._show_running(False)
 
@@ -409,6 +416,7 @@ class BaseApp:
             self._show_control(self.control)
         if tracker.error:
             error = tracker.error
+            telemetry.report_error("tracker", error)
             self._stop()
             messagebox.showerror("AirMouse", error, parent=self.root)
             return

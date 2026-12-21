@@ -4,3 +4,4 @@ dist/
 __pycache__/
 *.spec
 promo/still_*.png
+pyarmor.bug.log

@@ -40,7 +40,6 @@ fi
     --exclude-module PIL.AvifImagePlugin --exclude-module PIL._avif \
     --exclude-module PIL.WebPImagePlugin --exclude-module PIL._webp \
     --exclude-module PIL.ImageCms --exclude-module PIL._imagingcms \
-    --exclude-module ssl --exclude-module _ssl --exclude-module _hashlib \
     main.py
 
 # Not used at run time: the time zones of Tcl (600 small files).
