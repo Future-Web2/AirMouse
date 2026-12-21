@@ -37,6 +37,7 @@ class Settings:
     cursor_ring: bool = True        # ring around the cursor showing the gesture in progress
     widgets: list = field(default_factory=list)      # the on-screen widgets (see onscreen.py)
     advanced: dict = field(default_factory=dict)     # «Подробнее»: changed values only (see tuning.py)
+    telemetry: str = ""             # "" = not asked yet, "on" = allowed, "off" = declined (see diagnostics.py)
 
     @property
     def zone_size(self):
@@ -47,8 +48,18 @@ class Settings:
     def load(cls):
         settings = cls()
         try:
-            data = json.loads(SETTINGS_FILE.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            raw = SETTINGS_FILE.read_text(encoding="utf-8")
+        except OSError:
+            return settings
+        try:
+            data = json.loads(raw)
+        except ValueError:
+            # Corrupt file: keep a copy instead of silently overwriting it with defaults,
+            # so the user's widgets and gaze calibration can be recovered.
+            try:
+                os.replace(SETTINGS_FILE, SETTINGS_FILE.with_suffix(".json.bad"))
+            except OSError:
+                pass
             return settings
         if isinstance(data, dict) and "language" not in data:
             settings.language = "ru"     # settings from before there was a choice: AirMouse spoke Russian
@@ -62,4 +73,9 @@ class Settings:
 
     def save(self):
         SETTINGS_DIR.mkdir(parents=True, exist_ok=True)
-        SETTINGS_FILE.write_text(json.dumps(asdict(self), indent=2), encoding="utf-8")
+        # Write to a temp file and replace, so a crash mid-write cannot corrupt the
+        # settings and silently reset every preference, widget and calibration.
+        text = json.dumps(asdict(self), indent=2)
+        tmp = SETTINGS_FILE.with_suffix(".json.tmp")
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, SETTINGS_FILE)
