@@ -28,6 +28,7 @@ fi
 .venv/bin/python -m pip install -q pyinstaller==6.22.3
 
 # python-xlib loads its extensions (SHAPE, XTEST) by name, so they are collected explicitly.
+# TLS (ssl) and the certifi roots stay in: anonymous reports go over HTTPS (airmouse/telemetry.py).
 .venv/bin/python -m PyInstaller --noconfirm --clean --windowed --name AirMouse \
     --add-data "models:models" \
     --add-data "assets/airmouse.ico:assets" \
@@ -40,7 +41,7 @@ fi
     --exclude-module PIL.AvifImagePlugin --exclude-module PIL._avif \
     --exclude-module PIL.WebPImagePlugin --exclude-module PIL._webp \
     --exclude-module PIL.ImageCms --exclude-module PIL._imagingcms \
-    --exclude-module ssl --exclude-module _ssl --exclude-module _hashlib \
+    --collect-data certifi \
     main.py
 
 # Not used at run time: the time zones of Tcl (600 small files).

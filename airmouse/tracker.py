@@ -12,7 +12,7 @@ from functools import lru_cache
 import cv2
 import numpy as np
 
-from . import resource_path, system, tuning
+from . import resource_path, system, telemetry, tuning
 from .face import EYES, EYES_CLOSED, NO_FACE, NOSE_TIP, FaceEngine, read_face
 from .gestures import DRAG, MOVE, NO_HAND, PENDING, PRESSED, RIGHT, SCROLL, palm_center, zone_rect
 from .i18n import _
@@ -283,6 +283,7 @@ class Tracker:
                 if dt > 0:
                     self.fps = 1.0 / dt if self.fps == 0 else 0.9 * self.fps + 0.1 / dt
         except Exception as exc:  # shown to the user by the UI
+            telemetry.report_exception(exc, "tracker")
             self.error = str(exc) or exc.__class__.__name__
         finally:
             if mouse is not None:

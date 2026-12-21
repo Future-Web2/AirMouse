@@ -25,7 +25,8 @@ rem A .venv from an older build has the full OpenCV in place of the headless one
 .venv\Scripts\python.exe -m pip install -q --no-deps -r requirements.txt || goto :error
 .venv\Scripts\python.exe -m pip install -q pyinstaller==6.22.3 || goto :error
 
-rem Left out: matplotlib and sounddevice (mediapipe extras), image formats and TLS that nothing opens.
+rem Left out: matplotlib and sounddevice (mediapipe extras), image formats nothing opens.
+rem TLS (ssl) and the certifi roots stay: anonymous reports go over HTTPS (airmouse/telemetry.py).
 .venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --windowed --name AirMouse ^
     --icon assets\airmouse.ico ^
     --add-data "models;models" ^
@@ -38,7 +39,7 @@ rem Left out: matplotlib and sounddevice (mediapipe extras), image formats and T
     --exclude-module PIL.AvifImagePlugin --exclude-module PIL._avif ^
     --exclude-module PIL.WebPImagePlugin --exclude-module PIL._webp ^
     --exclude-module PIL.ImageCms --exclude-module PIL._imagingcms ^
-    --exclude-module ssl --exclude-module _ssl --exclude-module _hashlib ^
+    --collect-data certifi ^
     main.py || goto :error
 
 rem Not used at run time: FFmpeg (only for video files; the camera goes through

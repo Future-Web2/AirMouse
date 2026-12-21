@@ -8,12 +8,13 @@ BaseApp, builds its window in __init__ and implements the hooks at the bottom.
 import sys
 import time
 import tkinter as tk
+import traceback
 from collections import deque
 from tkinter import messagebox
 
 import cv2
 
-from . import i18n, resource_path, system, tuning
+from . import i18n, resource_path, system, telemetry, tuning
 from .calibration import GazeCalibration
 from .face import EYES_CLOSED, NO_FACE
 from .gestures import DRAG, MOVE, NO_HAND, PENDING, PRESSED, RIGHT, SCROLL
@@ -109,6 +110,7 @@ COUNTDOWN_TEXT = {
 }
 CALIBRATE_DELAY = 3  # seconds to get into a comfortable position
 PRELOAD_DELAY = 1500  # ms after the window appears: load MediaPipe in the background
+CONSENT_DELAY = 1200  # ms after the window appears: the one question about anonymous reports
 
 
 def meter_value(face, key):
@@ -166,6 +168,7 @@ class BaseApp:
         if self.settings.language not in dict(i18n.LANGUAGES):
             self.settings.language = i18n.system_language()
         i18n.set_language(self.settings.language)
+        self.telemetry = telemetry.init(self.settings)
         self.tracker = None
         self.control = True
         # Set when the user switches design or language; main() then opens the window again, in that design.
@@ -187,6 +190,7 @@ class BaseApp:
         self._editor = self._advanced = None
 
         self.root = tk.Tk()
+        self.root.report_callback_exception = self._on_tk_error
         self.root.title("AirMouse")
         self.root.resizable(False, False)
         icon = resource_path("assets/airmouse.ico")
@@ -208,6 +212,30 @@ class BaseApp:
             self._start()
         else:
             self.after(PRELOAD_DELAY, preload)
+        if self.settings.telemetry == telemetry.UNASKED and not telemetry.blocked_by_environment():
+            self.after(CONSENT_DELAY, self._ask_telemetry)
+        telemetry.track("window_open", autostart=self._autostart)
+
+    def _ask_telemetry(self):
+        """Ask once, at the first start, whether anonymous reports may be sent. Closing the question means no."""
+        yes = messagebox.askyesno(_("AirMouse — помочь улучшить программу?"), _(
+            "Можно отправлять разработчику анонимные данные о работе AirMouse: версии программы "
+            "и системы, язык и страну из настроек системы, какие режимы используются, частоту кадров "
+            "и отчёты об ошибках. Это помогает находить сбои и понимать, где программой пользуются.\n\n"
+            "Никогда не отправляются: изображение с камеры, снимки экрана, ваши тексты и файлы, "
+            "имя и точное местоположение.\n\n"
+            "Решение можно изменить в любой момент: «Подробнее» → «Данные».\n\n"
+            "Разрешить отправку анонимных данных?"), parent=self.root)
+        self.set_telemetry(bool(yes))
+
+    def set_telemetry(self, on):
+        self.telemetry.set_enabled(on)
+        self._schedule_save()
+
+    def _on_tk_error(self, exc_type, exc, tb):
+        """An error in a button or timer: report it (if allowed) and print it, as Tk does by itself."""
+        telemetry.report_exception(exc, "ui")
+        traceback.print_exception(exc_type, exc, tb)
 
     def scale(self):
         """Display scale (1.0 at 100%), in quarter steps."""
@@ -260,6 +288,8 @@ class BaseApp:
             self._start()
 
     def _start(self):
+        telemetry.track("tracking_start", mode=self.settings.mode, camera_fps=tuning.get(self.settings, "camera_fps"),
+                        camera_width=tuning.get(self.settings, "camera_width"))
         self.tracker = Tracker(self.settings)
         self.tracker.control_enabled = self.control
         self.tracker.start()
@@ -270,6 +300,7 @@ class BaseApp:
         if self._calibration is not None:
             self._calibration._finish(None)
         if self.tracker is not None:
+            self._report_session(self.tracker)
             self.tracker.stop()
             self.tracker = None
         self._has_frame = False
@@ -436,6 +467,18 @@ class BaseApp:
         if not tracker.control_enabled:
             return _("Пауза"), GREY, fps
         return _(MODE_TEXT.get(tracker.mode, "")), MODE_DOT.get(tracker.mode, GREY), fps
+
+    def _report_session(self, tracker):
+        """How the camera run went: length, frame rate, processor, how many clicks (counts only)."""
+        started = self.session.started
+        fps = list(self.session.fps)
+        stats = getattr(tracker, "stats", {})
+        telemetry.track(
+            "tracking_session", mode=self.settings.mode, seconds=round(time.perf_counter() - started, 1)
+            if started is not None else 0.0, got_frames=self._has_frame,
+            fps_avg=sum(fps) / len(fps) if fps else 0.0, fps_min=min(fps) if fps else 0.0, cpu=self.session.cpu,
+            left_clicks=stats.get("left", 0), right_clicks=stats.get("right", 0), wheel=stats.get("wheel", 0),
+            tuned=sorted(tuning.changed(self.settings)), widgets=len(self.settings.widgets))
 
     def face(self):
         """Newest FaceFrame (face modes), or None."""

@@ -153,6 +153,10 @@ The **“More”** button opens 33 parameters on eight tabs: camera, cursor, cli
 
 What each parameter does, and ready recipes (“maximum precision”, “fewer accidental clicks” and more), are in the [guide](docs/GUIDE.en.md#7-more-fine-tuning).
 
+## Data and privacy
+
+The camera image is processed only on your computer and never leaves it. On the first start AirMouse asks once whether it may send the developer **anonymous** data about how it works: program and system versions, the language and country from your system settings, modes, frame rate, click counts and error reports. Nothing is sent unless you agree; change it in **More → Data**, where “Show what is sent” shows the exact data. Every field and the server address: [docs/TELEMETRY.md](docs/TELEMETRY.md). The environment variable `AIRMOUSE_TELEMETRY=0` (or `DO_NOT_TRACK=1`) blocks sending completely.
+
 ## Hand gestures (“Hand” mode)
 
 | Gesture | Action |
