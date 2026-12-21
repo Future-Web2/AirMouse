@@ -51,6 +51,9 @@ def main():
         app = App(autostart=autostart)
         app.run()
         if app.next_design is None:
+            from airmouse import telemetry
+            telemetry.track("app_exit")
+            telemetry.shutdown()
             return 0
         autostart = app.was_running
 
@@ -58,7 +61,10 @@ def main():
 if __name__ == "__main__":
     try:
         sys.exit(main())
-    except Exception:
+    except Exception as exc:
         SETTINGS_DIR.mkdir(parents=True, exist_ok=True)
         (SETTINGS_DIR / "error.log").write_text(traceback.format_exc(), encoding="utf-8")
+        from airmouse import telemetry      # sends only if the user allowed reports
+        telemetry.report_exception(exc, "crash")
+        telemetry.shutdown()
         raise

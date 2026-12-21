@@ -37,6 +37,8 @@ class Settings:
     cursor_ring: bool = True        # ring around the cursor showing the gesture in progress
     widgets: list = field(default_factory=list)      # the on-screen widgets (see onscreen.py)
     advanced: dict = field(default_factory=dict)     # «Подробнее»: changed values only (see tuning.py)
+    telemetry: str = ""             # anonymous reports (telemetry.py): "on", "off", "" = not asked yet
+    telemetry_id: str = ""          # random id of this installation while reports are on; cleared when off
 
     @property
     def zone_size(self):

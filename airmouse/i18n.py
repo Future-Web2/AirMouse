@@ -425,4 +425,36 @@ EN = {
     "Кольцо у курсора заполняется, пока идёт время.": "The ring around the cursor fills up as the time passes.",
     "Курсор стоит, если не уходит дальше": "The cursor counts as still within",
     "Больше — легче, если рука или голова дрожат.": "Larger is easier if the hand or head shakes.",
+
+    # anonymous reports (app_base.py, advanced.py, telemetry.py)
+    "AirMouse — помочь улучшить программу?": "AirMouse — help improve the program?",
+    "Можно отправлять разработчику анонимные данные о работе AirMouse: версии программы "
+    "и системы, язык и страну из настроек системы, какие режимы используются, частоту кадров "
+    "и отчёты об ошибках. Это помогает находить сбои и понимать, где программой пользуются.\n\n"
+    "Никогда не отправляются: изображение с камеры, снимки экрана, ваши тексты и файлы, "
+    "имя и точное местоположение.\n\n"
+    "Решение можно изменить в любой момент: «Подробнее» → «Данные».\n\n"
+    "Разрешить отправку анонимных данных?":
+        "AirMouse can send the developer anonymous data about how it works: the program and system "
+        "versions, the language and country from your system settings, which modes are used, the frame "
+        "rate and error reports. This helps find crashes and see where the program is used.\n\n"
+        "Never sent: the camera image, screenshots, your texts and files, "
+        "your name or your precise location.\n\n"
+        "You can change this at any time: More → Data.\n\n"
+        "Allow sending anonymous data?",
+    "Данные": "Data",
+    "Отправлять анонимные данные о работе и ошибках": "Send anonymous usage and error data",
+    "Версии программы и системы, язык и страна из настроек системы, режимы, частота кадров, "
+    "число кликов и отчёты об ошибках. Помогает разработчику находить сбои и улучшать AirMouse.\n\n"
+    "Никогда не отправляются: изображение с камеры, снимки экрана, ваши тексты и файлы, "
+    "имя и точное местоположение. Выключение сразу удаляет всё, что ещё не отправлено.":
+        "Program and system versions, the language and country from your system settings, modes, frame rate, "
+        "click counts and error reports. Helps the developer find crashes and improve AirMouse.\n\n"
+        "Never sent: the camera image, screenshots, your texts and files, "
+        "your name or your precise location. Turning this off at once deletes everything not sent yet.",
+    "Отправка запрещена переменной окружения (AIRMOUSE_TELEMETRY=0 или DO_NOT_TRACK=1).":
+        "Sending is blocked by an environment variable (AIRMOUSE_TELEMETRY=0 or DO_NOT_TRACK=1).",
+    "Показать, что отправляется": "Show what is sent",
+    "Адрес: {}": "Address: {}",
+    "Что отправляется — AirMouse": "What is sent — AirMouse",
 }

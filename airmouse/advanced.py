@@ -1,5 +1,6 @@
 """The «Подробнее» window: every number of tuning.py, by group, with a hint for each."""
 
+import json
 import tkinter as tk
 from tkinter import ttk
 
@@ -8,7 +9,7 @@ try:
 except ImportError:
     sv_ttk = None
 
-from . import tuning
+from . import telemetry, tuning
 from .i18n import _
 
 MUTED = "#8a8a8a"
@@ -54,6 +55,7 @@ class AdvancedSettings:
             tabs.add(page, text=_(group))
             for param in (p for p in tuning.PARAMS if p.group == group):
                 self.rows[param.key] = self._row(page, param)
+        self._data_page(tabs)
         row = ttk.Frame(outer)
         row.pack(fill="x", pady=(14, 0))
         ttk.Button(row, text=_("По умолчанию"), command=self._reset).pack(side="left")
@@ -74,6 +76,45 @@ class AdvancedSettings:
 
     def close(self):
         self.win.destroy()
+
+    # -- «Данные»: anonymous reports (telemetry.py) -------------------------------------
+
+    def _data_page(self, tabs):
+        page = ttk.Frame(tabs, padding=(14, 10))
+        tabs.add(page, text=_("Данные"))
+        self.telemetry_var = tk.BooleanVar(value=self.settings.telemetry == telemetry.ON)
+        ttk.Checkbutton(page, text=_("Отправлять анонимные данные о работе и ошибках"),
+                        variable=self.telemetry_var, command=self._telemetry_toggled).pack(anchor="w")
+        ttk.Label(page, foreground=MUTED, wraplength=440, justify="left", text=_(
+            "Версии программы и системы, язык и страна из настроек системы, режимы, частота кадров, "
+            "число кликов и отчёты об ошибках. Помогает разработчику находить сбои и улучшать AirMouse.\n\n"
+            "Никогда не отправляются: изображение с камеры, снимки экрана, ваши тексты и файлы, "
+            "имя и точное местоположение. Выключение сразу удаляет всё, что ещё не отправлено.")).pack(
+            anchor="w", pady=(6, 0))
+        if telemetry.blocked_by_environment():
+            ttk.Label(page, foreground=MUTED, wraplength=440, justify="left", text=_(
+                "Отправка запрещена переменной окружения (AIRMOUSE_TELEMETRY=0 или DO_NOT_TRACK=1).")).pack(
+                anchor="w", pady=(6, 0))
+        ttk.Button(page, text=_("Показать, что отправляется"), command=self._show_sample).pack(
+            anchor="w", pady=(12, 0))
+        ttk.Label(page, foreground=MUTED, text=_("Адрес: {}").format(telemetry.url())).pack(anchor="w", pady=(8, 0))
+
+    def _telemetry_toggled(self):
+        self.app.set_telemetry(self.telemetry_var.get())
+
+    def _show_sample(self):
+        """The data of this computer exactly as it would go, so the user can see there is nothing more."""
+        sample = {"env": telemetry.environment(),
+                  "context": {"ui_language": self.settings.language, "design": self.settings.design,
+                              "mode": self.settings.mode},
+                  "events": ["window_open", "tracking_start", "tracking_session", "error", "app_exit"]}
+        win = tk.Toplevel(self.win)
+        win.title(_("Что отправляется — AirMouse"))
+        text = tk.Text(win, width=70, height=24, wrap="word")
+        text.insert("1.0", json.dumps(sample, ensure_ascii=False, indent=2))
+        text.configure(state="disabled")
+        text.pack(fill="both", expand=True, padx=12, pady=12)
+        ttk.Button(win, text=_("Готово"), command=win.destroy).pack(pady=(0, 12))
 
     # -- one parameter -------------------------------------------------------------
 

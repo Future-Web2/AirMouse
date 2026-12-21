@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+__version__ = "1.7.0"     # keep in step with tools/build_site.py VERSION and the release tag
+
 
 def resource_path(relative):
     """Path to a bundled file, both when run from source and from the built .exe."""
