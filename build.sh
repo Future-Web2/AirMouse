@@ -27,8 +27,21 @@ fi
 .venv/bin/python -m pip install -q --no-deps -r requirements.txt
 .venv/bin/python -m pip install -q pyinstaller==6.22.3
 
+# Optional code protection: OBFUSCATE=1 obfuscates airmouse/ with PyArmor into build/obf and
+# builds from there. A plain build (OBFUSCATE unset) is unaffected. See docs/OBFUSCATION.md.
+ENTRY=main.py
+OBF_PATHS=()
+if [ "${OBFUSCATE:-0}" = "1" ]; then
+    .venv/bin/python tools/obfuscate.py
+    if [ -f build/obf/main.py ]; then
+        ENTRY=build/obf/main.py
+        OBF_PATHS=(--paths build/obf)
+    fi
+fi
+
 # python-xlib loads its extensions (SHAPE, XTEST) by name, so they are collected explicitly.
 .venv/bin/python -m PyInstaller --noconfirm --clean --windowed --name AirMouse \
+    ${OBF_PATHS[@]+"${OBF_PATHS[@]}"} \
     --add-data "models:models" \
     --add-data "assets/airmouse.ico:assets" \
     --collect-binaries mediapipe \
@@ -40,8 +53,8 @@ fi
     --exclude-module PIL.AvifImagePlugin --exclude-module PIL._avif \
     --exclude-module PIL.WebPImagePlugin --exclude-module PIL._webp \
     --exclude-module PIL.ImageCms --exclude-module PIL._imagingcms \
-    --exclude-module ssl --exclude-module _ssl --exclude-module _hashlib \
-    main.py
+    "$ENTRY"
+# ssl/_ssl/_hashlib are kept: the opt-in telemetry client (airmouse/diagnostics.py) POSTs over HTTPS.
 
 # Not used at run time: the time zones of Tcl (600 small files).
 rm -rf dist/AirMouse/_internal/_tcl_data/tzdata

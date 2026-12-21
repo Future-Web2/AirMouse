@@ -18,9 +18,12 @@ if sys.stderr is None:
     sys.stderr = open(os.devnull, "w")
 
 from airmouse.settings import SETTINGS_DIR  # noqa: E402
+from airmouse import diagnostics  # noqa: E402
 
 
 def main():
+    diagnostics.setup_logging()
+    diagnostics.install_excepthooks()
     if "--selftest" in sys.argv:
         from airmouse import ui, ui_classic  # noqa: F401  (checks the UI libraries load)
         from airmouse.tracker import selftest
@@ -40,6 +43,9 @@ def main():
 
     from airmouse.settings import Settings
     system.enable_dpi_awareness()  # before any window exists
+    diagnostics.ask_consent_if_needed(Settings.load())  # asks once; nothing is sent until allowed
+    settings = Settings.load()
+    diagnostics.start_session(settings)
     autostart = False
     while True:
         # Switching design closes the window; open it again in the new design,
@@ -51,6 +57,7 @@ def main():
         app = App(autostart=autostart)
         app.run()
         if app.next_design is None:
+            diagnostics.end_session(Settings.load())
             return 0
         autostart = app.was_running
 

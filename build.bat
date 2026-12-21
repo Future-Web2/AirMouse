@@ -38,8 +38,8 @@ rem Left out: matplotlib and sounddevice (mediapipe extras), image formats and T
     --exclude-module PIL.AvifImagePlugin --exclude-module PIL._avif ^
     --exclude-module PIL.WebPImagePlugin --exclude-module PIL._webp ^
     --exclude-module PIL.ImageCms --exclude-module PIL._imagingcms ^
-    --exclude-module ssl --exclude-module _ssl --exclude-module _hashlib ^
     main.py || goto :error
+rem ssl/_ssl/_hashlib are kept: the opt-in telemetry client (airmouse\diagnostics.py) POSTs over HTTPS.
 
 rem Not used at run time: FFmpeg (only for video files; the camera goes through
 rem DirectShow / Media Foundation) and the time zones of Tcl (600 small files).

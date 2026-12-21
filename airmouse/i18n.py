@@ -425,4 +425,19 @@ EN = {
     "Кольцо у курсора заполняется, пока идёт время.": "The ring around the cursor fills up as the time passes.",
     "Курсор стоит, если не уходит дальше": "The cursor counts as still within",
     "Больше — легче, если рука или голова дрожат.": "Larger is easier if the hand or head shakes.",
+    # Telemetry consent (diagnostics.py)
+    "Помогите улучшить AirMouse": "Help improve AirMouse",
+    "Можно ли отправлять анонимные данные о работе и об ошибках команде "
+    "AirMouse? Это помогает исправлять ошибки и видеть, где программой "
+    "пользуются.\n\nОтправляется: случайный номер, версия, ваша ОС и "
+    "детали сбоя.\nНикогда не отправляется: изображение с камеры, то, что "
+    "вы печатаете, ваши файлы и ваше имя.\n\nЭто можно изменить позже в "
+    "настройках.":
+        "May AirMouse send anonymous usage and crash reports to the AirMouse "
+        "team? This helps fix bugs and see where the app is used.\n\nSent: a "
+        "random id, the version, your OS and crash details.\nNever sent: the "
+        "camera image, what you type, your files or your name.\n\nYou can "
+        "change this later in settings.",
+    "Разрешить": "Allow",
+    "Не отправлять": "Don’t send",
 }

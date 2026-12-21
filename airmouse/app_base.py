@@ -189,6 +189,8 @@ class BaseApp:
         self.root = tk.Tk()
         self.root.title("AirMouse")
         self.root.resizable(False, False)
+        from . import diagnostics
+        diagnostics.install_tk_excepthook(self.root)  # a UI callback error is logged, not swallowed
         icon = resource_path("assets/airmouse.ico")
         if icon.exists():
             if sys.platform == "win32":
@@ -410,6 +412,8 @@ class BaseApp:
         if tracker.error:
             error = tracker.error
             self._stop()
+            from . import diagnostics
+            diagnostics.record("tracker_error", detail=str(error), mode=self.settings.mode)
             messagebox.showerror("AirMouse", error, parent=self.root)
             return
         frame = tracker.take_preview()
