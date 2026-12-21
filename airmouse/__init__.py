@@ -3,6 +3,8 @@
 import sys
 from pathlib import Path
 
+from .version import __version__  # noqa: F401
+
 
 def resource_path(relative):
     """Path to a bundled file, both when run from source and from the built .exe."""
